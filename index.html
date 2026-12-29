@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>元旦びらき｜時間になったら届く年賀状</title>
+<meta name="description" content="フレンドと日時を選んでおくと、時間になったら届くデジタル年賀状。">
+<meta property="og:title" content="元旦びらき">
+<meta property="og:description" content="時間になったら届くデジタル年賀状">
+<meta name="theme-color" content="#dbe7f7">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="元旦びらき">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&family=Yusei+Magic&family=Yuji+Syuku&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<template id="envT"><svg viewBox="0 0 100 148" aria-hidden="true">
+        <path d="M0 0H100V9L50 21 0 9Z" style="fill:var(--f,#f28ba5)"/>
+        <g class="cord">
+          <path pathLength="100" style="stroke:var(--a,#d8344f)" d="M0 101.2H100"/>
+          <path pathLength="100" style="stroke:var(--b,#ffc93c)" d="M0 103.4H100"/>
+          <path pathLength="100" style="stroke:var(--a,#d8344f)" d="M0 105.6H100"/>
+          <path pathLength="100" style="stroke:var(--a,#d8344f)" d="M50 103.4C42 84 17 82 19 96 21 108 40 107 50 103.4"/>
+          <path pathLength="100" style="stroke:var(--b,#ffc93c)" d="M50 103.4C41 90 23 87 24 96 25 104 40 105 50 103.4"/>
+          <path pathLength="100" style="stroke:var(--a,#d8344f)" d="M50 103.4C44 108 38 116 35 128"/>
+          <path pathLength="100" style="stroke:var(--a,#d8344f)" d="M50 103.4C58 84 83 82 81 96 79 108 60 107 50 103.4"/>
+          <path pathLength="100" style="stroke:var(--b,#ffc93c)" d="M50 103.4C59 90 77 87 76 96 75 104 60 105 50 103.4"/>
+          <path pathLength="100" style="stroke:var(--b,#ffc93c)" d="M50 103.4C56 108 62 116 65 128"/>
+          <path pathLength="100" style="stroke:var(--a,#d8344f)" d="M48.6 100.6V106.2"/>
+          <path pathLength="100" style="stroke:var(--b,#ffc93c)" d="M50 100.6V106.2"/>
+          <path pathLength="100" style="stroke:var(--a,#d8344f)" d="M51.4 100.6V106.2"/>
+        </g>
+      </svg></template>
+<div id="demo" hidden>おためしモード：実際には送られません</div>
+
+<main id="welcome" hidden><div class="wrap">
+  <div class="hero env" id="hero" aria-hidden="true"></div>
+  <h1>元旦びらき</h1>
+  <p class="lead" id="lead">フレンドと日時を選んでおくと、時間になったら届く年賀状です。</p>
+  <form id="auth" novalidate>
+    <div class="field" id="nameF"><label for="aName">名前</label><input type="text" id="aName" maxlength="12" autocomplete="nickname"><span class="hint">年賀状の差出人になります。あとから変えられません。</span></div>
+    <div class="field"><label for="aId">ID</label><input type="text" id="aId" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"><span class="hint" id="idH">半角の英数字と _ で4〜20文字</span></div>
+    <div class="field"><label for="aPw">パスワード</label><input type="password" id="aPw" autocomplete="new-password"><span class="hint" id="pwH">8文字以上。忘れると再発行できないので、保存しておいてください。</span></div>
+    <p class="err" id="aErr" role="alert" hidden></p>
+    <button class="main" id="aGo">はじめる</button>
+  </form>
+  <button class="sub" type="button" id="aSwap"></button>
+  <button class="sub" type="button" id="aDemo" hidden>入力せずに見てみる</button>
+</div></main>
+
+<main id="app" hidden>
+  <div class="wrap" id="v-post">
+    <h1>ポスト</h1>
+    <div class="note gap" id="inst" hidden><b>ホーム画面に置くと、アプリとして使えます</b><p id="instP"></p><button class="ghost" type="button" id="instB" hidden>ホーム画面に追加</button><button class="sub" type="button" id="instX">閉じる</button></div>
+    <div class="box" id="inbox"></div><p class="empty" id="inE">まだ届いていません。フレンドに招待リンクを送って、年賀状を交換しよう。</p>
+    <section id="sentS" hidden><h2>送った年賀状</h2><ul class="rows" id="sent"></ul></section>
+  </div>
+  <div class="wrap" id="v-write" hidden>
+    <h1>年賀状を書く</h1>
+    <div class="look">
+      <button class="card" type="button" id="pv" aria-label="スタンプとお絵描きを編集する"></button>
+      <div class="lookB"><button class="ghost" type="button" id="deco">スタンプ<br>お絵描き</button><button class="ghost" type="button" id="omakase">おまかせ</button><button class="sub" type="button" id="try">開くところを試す</button></div>
+    </div>
+    <form id="f" novalidate>
+      <div class="field"><div class="seg" id="seg" role="group" aria-label="カスタマイズ"><button type="button" data-p="design">絵柄</button><button type="button" data-p="paper">色</button><button type="button" data-p="word">文字</button><button type="button" data-p="env">封筒</button><button type="button" data-p="fx">演出</button></div>
+        <div class="panel" data-p="design"><div class="picks" id="designs"></div></div>
+        <div class="panel" data-p="paper" hidden><div class="picks" id="papers"></div></div>
+        <div class="panel" data-p="word" hidden><b>あいさつ</b><div class="picks" id="greets"></div><div class="field" id="ownF" hidden><label for="own">自分で書くあいさつ</label><input type="text" id="own" maxlength="14" autocomplete="off" placeholder="ことしもあそぼ"></div><b>書体</b><div class="picks" id="fonts"></div></div>
+        <div class="panel" data-p="env" hidden><div class="picks" id="envs"></div></div>
+        <div class="panel" data-p="fx" hidden><b>開き方</b><div class="picks" id="opens"></div><b>舞うもの</b><div class="picks" id="fxs"></div><b>音</b><div class="picks" id="sounds"></div></div></div>
+      <fieldset class="field"><legend>だれへ</legend><div class="picks" id="tos"></div>
+        <div class="field gap" id="linkF" style="margin-top:12px" hidden><label for="to">リンクで送る相手の名前</label><input type="text" id="to" maxlength="12" autocomplete="off"><span class="hint">自動では届きません。できたリンクをLINEなどで送ってください。</span></div></fieldset>
+      <div class="field"><label for="msg">ひとこと</label><textarea id="msg" maxlength="140"></textarea><span class="hint" id="left"></span></div>
+      <div class="field"><label for="at">届ける日時</label><input type="datetime-local" id="at"><span class="hint" id="atH"></span></div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="main" id="go">予約する</button>
+    </form>
+  </div>
+  <div class="wrap" id="v-friend" hidden>
+    <h1>フレンド</h1>
+    <div class="note gap"><b>招待リンクを送る</b><p>相手が開いて登録すると、フレンドになります。リンクを知っている人はだれでもフレンドになれるので、友達にだけ送ってください。</p><button class="ghost" type="button" id="inv">招待リンクを送る</button></div>
+    <ul class="rows gap" id="friends"></ul><p class="empty" id="frE">まだフレンドがいません。</p>
+    <section><p class="hint" id="who"></p><button class="sub" type="button" id="out">ログアウト</button></section>
+  </div>
+</main>
+<nav id="tabs" aria-label="メニュー" hidden>
+  <button type="button" data-v="post"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg>ポスト</button>
+  <button type="button" data-v="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>書く</button>
+  <button type="button" data-v="friend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-9 14-9 14 0M16 4.500a4 4 0 0 1 0 7M18.500 14.500c2.500 1 3.500 3 3.500 5.500"/></svg>フレンド</button>
+</nav>
+
+<div id="open" role="dialog" aria-modal="true" aria-labelledby="oT" hidden>
+  <h1 id="oT" tabindex="-1"></h1>
+  <div class="stage"><div class="card" id="oc" aria-hidden="true"></div><button class="env" id="env" type="button"></button></div>
+  <div class="count" id="count" role="timer"></div>
+  <div class="acts"><p id="oP"></p>
+    <button class="main" type="button" id="oB" hidden>年賀状をひらく</button>
+    <button class="main" type="button" id="reply" hidden>お返事を書く</button>
+    <button class="sub" type="button" id="back">とじる</button></div>
+</div>
+<div id="edit" role="dialog" aria-modal="true" aria-label="スタンプとお絵描き" hidden>
+  <div class="edTop"><button class="sub" type="button" id="edNo">やめる</button><span><button class="sub" type="button" id="edUndo">ひとつ戻す</button> <button class="sub" type="button" id="edClear">全部消す</button></span><button class="main" type="button" id="edOk">できた</button></div>
+  <div class="edMid"><div class="card" id="edCard"></div></div>
+  <div class="edBot">
+    <div class="seg" id="edModes"><button type="button" data-m="stamp">スタンプ</button><button type="button" data-m="pen">お絵描き</button></div>
+    <div id="edStamps"><div class="tools" id="edSel" hidden><button type="button" id="edSmall">小さく</button><button type="button" id="edBig">大きく</button><button type="button" id="edTurn">回す</button><button type="button" id="edFront">前へ</button><button type="button" id="edDel">はがす</button></div><p class="hint" id="edTip">選ぶと貼れます。貼ったあとは指で動かせます。</p><div class="tray"></div></div>
+    <div id="edPens" hidden><div class="tools" id="edKinds"><button type="button" data-p="0">ペン</button><button type="button" data-p="1">マーカー</button><button type="button" data-p="2">ふちどり</button><button type="button" data-p="3">消しゴム</button></div><div class="tools" id="edWidths"><button type="button" data-w="0">細い</button><button type="button" data-w="1">ふつう</button><button type="button" data-w="2">太い</button></div><div class="tray" id="edColors"></div></div>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="cards.js"></script>
+<script src="fb.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

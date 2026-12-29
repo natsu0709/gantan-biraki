@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function me() { return request.auth.uid; }
+    function signedIn() { return request.auth != null; }
+    function okName(n) { return n is string && n.size() >= 1 && n.size() <= 12; }
+    function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+    function pairId(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+
+    // 自分の情報は自分だけ
+    match /users/{uid} {
+      allow get: if signedIn() && me() == uid;
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['name', 'code'])
+        && okName(request.resource.data.name)
+        && request.resource.data.code is string;
+    }
+
+    // 招待コード。知っている人だけが1件ずつ見られる（一覧はできない）
+    match /invites/{code} {
+      allow get: if true;
+      allow create: if signedIn()
+        && code.size() == 12
+        && request.resource.data.keys().hasOnly(['uid', 'name'])
+        && request.resource.data.uid == me()
+        && okName(request.resource.data.name);
+    }
+
+    // フレンド。相手の招待コードを知っているときだけ登録できる
+    match /friends/{id} {
+      function inv() {
+        return get(/databases/$(database)/documents/invites/$(request.resource.data.code)).data;
+      }
+      allow read, delete: if signedIn() && me() in resource.data.users;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['users', 'names', 'code', 'at'])
+        && request.resource.data.users.size() == 2
+        && inv().uid != me()
+        && me() in request.resource.data.users
+        && inv().uid in request.resource.data.users
+        && id == pairId(me(), inv().uid)
+        && request.resource.data.names.keys().hasOnly(request.resource.data.users)
+        && request.resource.data.names[me()] == userDoc(me()).name
+        && request.resource.data.names[inv().uid] == inv().name
+        && request.resource.data.at == request.time;
+    }
+
+    // 年賀状の封筒（だれから、だれへ、いつ開くか）
+    match /letters/{id} {
+      allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromName', 'toName', 'openAt', 'sentAt', 'opened', 'env'])
+        && request.resource.data.env is int
+        && request.resource.data.from == me()
+        && request.resource.data.fromName == userDoc(me()).name
+        && okName(request.resource.data.toName)
+        && request.resource.data.openAt is timestamp
+        && request.resource.data.openAt < request.time + duration.value(400, 'd')
+        && request.resource.data.sentAt == request.time
+        && request.resource.data.opened == false
+        && exists(/databases/$(database)/documents/friends/$(pairId(me(), request.resource.data.to)))
+        && existsAfter(/databases/$(database)/documents/letters/$(id)/body/card);
+      // 受けとった人が、時間になってから「開封ずみ」にするだけ
+      allow update: if signedIn() && resource.data.to == me()
+        && resource.data.openAt <= request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['opened'])
+        && request.resource.data.opened == true;
+      // 送った人は、時間になる前なら取り消せる
+      allow delete: if signedIn() && resource.data.from == me() && resource.data.openAt > request.time;
+
+      // 中身。受けとる人は、時間になるまで読めない（判定はサーバーの時計）
+      match /body/{card} {
+        function letter() { return get(/databases/$(database)/documents/letters/$(id)).data; }
+        allow get: if signedIn()
+          && (letter().from == me() || (letter().to == me() && letter().openAt <= request.time));
+        allow create: if signedIn() && card == 'card'
+          && !exists(/databases/$(database)/documents/letters/$(id))
+          && getAfter(/databases/$(database)/documents/letters/$(id)).data.from == me()
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 80000;
+        allow delete: if signedIn() && letter().from == me() && letter().openAt > request.time;
+      }
+    }
+  }
+}
