@@ -5,8 +5,8 @@ const DEMO = !window.FIREBASE_CONFIG;
 /* ---- おためし用（この画面の中だけで動く） ---- */
 function demoBackend(){
   const ny = new Date(new Date().getFullYear()+1,0,1).getTime();
-  const s = {me:null, friends:[{uid:'a',name:'みさき'},{uid:'b',name:'ゆうた'},{uid:'c',name:'りん'}], sent:[],
-    inbox:[{id:'1',from:'a',fromName:'みさき',at:Date.now()-6e4,opened:false,env:7},{id:'2',from:'b',fromName:'ゆうた',at:ny,opened:false,env:1}]};
+  const s = {me:null, friends:[{uid:'a',name:'あおい'},{uid:'b',name:'ゆうた'},{uid:'c',name:'りん'}], sent:[],
+    inbox:[{id:'1',from:'a',fromName:'あおい',at:Date.now()-6e4,opened:false,env:7},{id:'2',from:'b',fromName:'ゆうた',at:ny,opened:false,env:1}]};
   const bodies = {1:{msg:'去年はカフェめぐり楽しかったね！\n今年もいろんなところ行こう。',design:7,greet:1,font:2,fx:1,open:2,sound:0,deco:[[14,12,16,.7,-12],[16,14,84,.7,0]]},2:{msg:'今年もよろしく！',design:11,greet:2,fx:3,open:3}};
   let user=()=>{}, tell=()=>{};
   const go = name => { s.me={uid:'me',name,code:'otameshi2345'}; user('me') };
@@ -112,7 +112,7 @@ function friends(){
     return el('li',{},el('div',{textContent:f.name}),el('span',{},w,' ',x));
   }));
 }
-$('inv').onclick=()=> DEMO ? toast('おためしモードでは招待できません') : sendLink(`${st.me.name}と「元旦びらき」で年賀状を交換しよう`, base()+'?openExternalBrowser=1#f='+st.me.code);
+$('inv').onclick=()=> DEMO ? toast('おためしモードでは招待できません') : sendLink(`${st.me.name}と「posteria」で年賀状を交換しよう`, base()+'?openExternalBrowser=1#f='+st.me.code);
 async function tryBefriend(){
   if(!pending||!st) return;
   const {code,inv}=pending; pending=null; try{ sessionStorage.removeItem('inv') }catch{}
@@ -183,7 +183,7 @@ $('f').onsubmit=async e=>{
   if(list.length){ toast(d.at>Date.now()?`${list.length}人に予約しました`:`${list.length}人に送りました`); view('post') }
   $('to').value=''; pick([]);
 };
-$('try').onclick=()=>{ const d=val(); receive({from:d.from,to:st.friends.find(f=>picked().includes(f.uid))?.name||$('to').value.trim()||'みさき',at:0,env:d.env},async()=>d,null,true) };
+$('try').onclick=()=>{ const d=val(); receive({from:d.from,to:st.friends.find(f=>picked().includes(f.uid))?.name||$('to').value.trim()||'あおい',at:0,env:d.env},async()=>d,null,true) };
 
 /* ---- ひらく ---- */
 let timer, focusBack, fxT;
