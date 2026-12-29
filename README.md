@@ -1,7 +1,7 @@
-# 元旦びらき
+# posteria
 
 フレンドと日時を選んでおくと、時間になったら届くデジタル年賀状。
 
-https://natsu0709.github.io/gantan-biraki/
+https://natsu0709.github.io/posteria/
 
 設定と確認の手順は「はじめかた.md」にあります。

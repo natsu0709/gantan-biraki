@@ -112,7 +112,7 @@ function friends(){
     return el('li',{},el('div',{textContent:f.name}),el('span',{},w,' ',x));
   }));
 }
-$('inv').onclick=()=> DEMO ? toast('おためしモードでは招待できません') : sendLink(`${st.me.name}と「元旦びらき」で年賀状を交換しよう`, base()+'?openExternalBrowser=1#f='+st.me.code);
+$('inv').onclick=()=> DEMO ? toast('おためしモードでは招待できません') : sendLink(`${st.me.name}と「posteria」で年賀状を交換しよう`, base()+'?openExternalBrowser=1#f='+st.me.code);
 async function tryBefriend(){
   if(!pending||!st) return;
   const {code,inv}=pending; pending=null; try{ sessionStorage.removeItem('inv') }catch{}

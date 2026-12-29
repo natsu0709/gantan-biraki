@@ -1,5 +1,5 @@
 // つながるときは最新版、つながらないときは保存した画面を使う
-const C='gantan-v5', F=['./','style.css','cards.js','config.js','fb.js','app.js','fx.js','editor.js','icon-192.png','manifest.webmanifest'];
+const C='gantan-v4', F=['./','style.css','cards.js','config.js','fb.js','app.js','fx.js','editor.js','icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>c.addAll(F))) });
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('gantan-')).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
